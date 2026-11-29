@@ -1,19 +1,23 @@
+
+# Allow all search engine crawlers
 User-agent: *
 Allow: /
-Allow: /assets/
-Allow: /favicon.ico
-Allow: /favicon.png
 
+# Google Search crawler
 User-agent: Googlebot
 Allow: /
-Allow: /assets/
-Allow: /favicon.ico
-Allow: /favicon.png
 
+# Google Images crawler
 User-agent: Googlebot-Image
 Allow: /
-Allow: /assets/
-Allow: /favicon.ico
-Allow: /favicon.png
 
+# Google AdSense crawler
+User-agent: Mediapartners-Google
+Allow: /
+
+# Google Ads site verification crawler
+User-agent: Google-Display-Ads-Bot
+Allow: /
+
+# XML Sitemap
 Sitemap: https://www.orionfx.net/sitemap.xml
