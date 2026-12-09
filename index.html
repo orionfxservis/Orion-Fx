@@ -2605,31 +2605,41 @@
           let link = p.project_url || p.link || "#";
           let description = p.description || "";
           let category = p.category || "Live Website";
+          const lowerTitle = title.toLowerCase();
 
-          // Resolve absolute GitHub Pages URLs to local paths
+          // Normalize GitHub / Orion Fx image URLs to relative paths
           if (image.startsWith("https://orionfxservis.github.io/Orion-Fx/")) {
             image = image.replace("https://orionfxservis.github.io/Orion-Fx/", "");
           }
           if (image.startsWith("https://www.orionfx.net/")) {
             image = image.replace("https://www.orionfx.net/", "");
           }
-          // Fix space folder path to actual hyphenated folder
-          image = image.replace(/^assets\/project images\//i, "assets/project-images/");
-          image = image.replace(/^assets\/project%20images\//i, "assets/project-images/");
 
-          // Redirect stale filenames to updated local project images
-          if (image.includes("cbpmms.jpeg") || title.toLowerCase().includes("property") || title.toLowerCase().includes("building")) {
-            image = "assets/project-images/building-management.JPG";
+          // Map project images to GitHub folder path: assets/project%20images/
+          if (image.includes("cbpmms.jpeg") || lowerTitle.includes("property") || lowerTitle.includes("building")) {
+            image = "assets/project%20images/building-management.JPG";
+          } else if (image.includes("baji-g.jpeg") || lowerTitle.includes("baji")) {
+            image = "assets/project%20images/bajig.JPG";
+          } else if (lowerTitle.includes("hisaab") || lowerTitle.includes("kitab") || image.includes("hisaab-kitab")) {
+            image = "assets/project%20images/hisaab-kitab.png";
+          } else if (image.includes("ghar-ka-khana.jpeg") && lowerTitle.includes("stopbuy")) {
+            image = "assets/project%20images/stopbuy-logo.png";
           }
-          if (image.includes("baji-g.jpeg") || title.toLowerCase().includes("baji")) {
-            image = "assets/project-images/bajig.JPG";
-          }
-          if (image.includes("ghar-ka-khana.jpeg") || title.toLowerCase().includes("stopbuy")) {
-            image = "assets/project-images/stopbuy-logo.png";
+
+          // Encode space in GitHub folder path (assets/project images/ -> assets/project%20images/)
+          image = image.replace(/^assets\/project images\//i, "assets/project%20images/");
+          image = image.replace(/^assets\/project-images\//i, "assets/project%20images/");
+
+          // Build ordered fallback URLs (GitHub relative -> local hyphen folder -> live orionfx.net URL)
+          const fallbacks = [];
+          if (/^assets\/project%20images\//i.test(image)) {
+            const filename = image.replace(/^assets\/project%20images\//i, "");
+            fallbacks.push("assets/project-images/" + filename);
+            fallbacks.push("https://www.orionfx.net/assets/project%20images/" + filename);
           }
 
           const isLogo = /stopbuy-logo\.png$/i.test(image);
-          return { title, image, link, description, category, isLogo };
+          return { title, image, fallbacks, link, description, category, isLogo };
         });
       }
 
@@ -2693,7 +2703,7 @@
             '<div class="pj-shot' + (p.isLogo ? ' is-logo' : '') + '">' +
               '<div class="pj-bar"><s></s><s></s><s></s><em>live project</em></div>' +
               '<div class="pj-ph">' + pjInitials(p.title) + '</div>' +
-              '<img src="' + p.image + '" alt="' + p.title + '" draggable="false" onerror="this.remove()">' +
+              '<img src="' + p.image + '" alt="' + p.title + '" draggable="false">' +
             '</div>' +
             '<div class="pj-body">' +
               '<span class="pj-tag">' + p.category + '</span>' +
@@ -2701,6 +2711,17 @@
               '<p>' + p.description + '</p>' +
               '<div class="pj-links">' + linksHtml + '</div>' +
             '</div>';
+          const imgEl = el.querySelector('.pj-shot img');
+          if (imgEl) {
+            let fbIdx = 0;
+            imgEl.addEventListener('error', () => {
+              if (p.fallbacks && fbIdx < p.fallbacks.length) {
+                imgEl.src = p.fallbacks[fbIdx++];
+              } else {
+                imgEl.remove();
+              }
+            });
+          }
           pjStage.appendChild(el);
           return el;
         });
