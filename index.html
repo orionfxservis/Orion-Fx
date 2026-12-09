@@ -816,160 +816,238 @@
       transform: translateX(5px);
     }
 
-    .live-projects-container {
+    /* ===== PROJECTS SECTION CSS (.pj-* scoped) ===== */
+    .pj {
+      --a: #00e5ff;
+      --pj-bg: #05080f;
+      --ink: #e8f1f7;
+      --mut: #8aa0b2;
       position: relative;
-      height: 490px;
+      padding: 90px 0 80px;
+      color: var(--ink);
       overflow: hidden;
-      border-radius: 32px;
-      border: 1px solid var(--card-border);
-      box-shadow: var(--shadow);
+      font-family: var(--font-body, inherit);
+      background: radial-gradient(900px 500px at 12% 0, rgba(0, 229, 255, .12), transparent 60%),
+                  radial-gradient(700px 500px at 92% 100%, rgba(120, 80, 255, .12), transparent 60%),
+                  var(--pj-bg);
     }
-
-    .project {
+    .pj::before {
+      content: "";
       position: absolute;
       inset: 0;
-      opacity: 0;
-      transition: opacity 0.8s ease;
-      z-index: 1;
-    }
-
-    .project.active {
-      opacity: 1;
-      z-index: 2;
-    }
-
-    .project img {
-      position: absolute;
+      left: 0;
+      top: 0;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      z-index: -2;
+      z-index: 0;
+      pointer-events: none;
+      background-image: linear-gradient(rgba(0, 229, 255, .05) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0, 229, 255, .05) 1px, transparent 1px);
+      background-size: 56px 56px;
+      -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+      mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
     }
-
-    .live-projects-container .overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, rgba(0, 0, 0, 0.75), transparent 55%),
-                  linear-gradient(0deg, rgba(0, 0, 0, 0.55), transparent);
-      z-index: -1;
-    }
-
-    .live-projects-container .content {
-      position: absolute;
-      left: 60px;
-      bottom: 70px;
-      max-width: 520px;
-      z-index: 5;
-      transform: translateY(20px);
-      opacity: 0;
-      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s;
-    }
-
-    .project.active .content {
-      transform: translateY(0);
-      opacity: 1;
-    }
-
-    .live-projects-container .content h2 {
-      font-size: clamp(32px, 5vw, 64px);
-      color: white;
-      margin-bottom: 14px;
-      font-weight: 700;
-      line-height: 1.1;
-      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-    }
-
-    .live-projects-container .content p {
-      color: #ddd;
-      font-size: 18px;
-      line-height: 1.8;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-    }
-
-    .live-projects-container .content a {
+    .pj-head { position: relative; z-index: 1; text-align: center; padding: 0 20px; margin-bottom: 30px; }
+    .pj-eyebrow {
       display: inline-block;
-      margin-top: 28px;
-      color: #FFD23F;
-      font-weight: 600;
-      font-size: 16px;
-      transition: 0.3s;
+      font-size: 12px;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--a);
+      border: 1px solid rgba(0, 229, 255, .35);
+      padding: 6px 14px;
+      border-radius: 99px;
+      margin-bottom: 16px;
     }
-
-    .live-projects-container .content a:hover {
-      color: #fff;
-      text-shadow: 0 0 10px #FFD23F;
+    .pj h2 { font-size: clamp(32px, 5vw, 54px); margin: 0 0 10px; line-height: 1.1; }
+    .pj-sub { color: var(--mut); max-width: 560px; margin: 0 auto; line-height: 1.6; }
+    .pj-filters { display: flex; gap: 10px; justify-content: center; margin-top: 24px; flex-wrap: wrap; }
+    .pj-chip {
+      font: inherit;
+      font-size: 13px;
+      color: var(--mut);
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .12);
+      padding: 8px 18px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: .25s;
     }
-
-    .thumbs {
+    .pj-chip:hover { color: var(--ink); border-color: rgba(0, 229, 255, .5); }
+    .pj-chip.on {
+      color: #031016;
+      background: var(--a);
+      border-color: var(--a);
+      font-weight: 700;
+      box-shadow: 0 0 22px rgba(0, 229, 255, .4);
+    }
+    .pj-stage {
+      position: relative;
+      z-index: 1;
+      height: 570px;
+      perspective: 1400px;
+      touch-action: pan-y;
+      cursor: grab;
+      outline: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .pj-stage:active { cursor: grabbing; }
+    .pj-bignum {
       position: absolute;
-      right: 60px;
-      bottom: 60px;
-      display: flex;
-      gap: 14px;
-      z-index: 10;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -52%);
+      font-family: var(--font-display, inherit);
+      font-size: clamp(180px, 30vw, 400px);
+      font-weight: 700;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(0, 229, 255, .17);
+      pointer-events: none;
     }
-
-    .thumb {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
+    .pj-card {
+      position: absolute;
+      left: 50%;
+      top: 24px;
+      width: min(78vw, 380px);
+      background: linear-gradient(180deg, rgba(18, 27, 42, .94), rgba(8, 12, 20, .97));
+      border: 1px solid rgba(0, 229, 255, .16);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, .5);
+      transition: transform .75s cubic-bezier(.2, .8, .2, 1), opacity .5s, filter .5s, border-color .4s, box-shadow .4s;
+    }
+    .pj-card.on {
+      border-color: var(--a);
+      box-shadow: 0 0 0 1px rgba(0, 229, 255, .35), 0 0 60px rgba(0, 229, 255, .28), 0 30px 70px rgba(0, 0, 0, .6);
+    }
+    .pj-card.on::before,
+    .pj-card.on::after {
+      content: "";
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      z-index: 5;
+      pointer-events: none;
+      border: 2px solid var(--a);
+    }
+    .pj-card.on::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
+    .pj-card.on::after { bottom: 8px; right: 8px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
+    .pj-shot { position: relative; height: 230px; background: #0b1220; overflow: hidden; }
+    .pj-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 26px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      background: rgba(5, 8, 15, .92);
+      font-size: 10px;
+      color: var(--mut);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .pj-bar s { width: 8px; height: 8px; border-radius: 50%; background: #2b3a4f; text-decoration: none; }
+    .pj-bar s:first-child { background: #ff5f57; }
+    .pj-bar s:nth-child(2) { background: #febc2e; }
+    .pj-bar s:nth-child(3) { background: #28c840; }
+    .pj-bar em { margin-left: auto; font-style: normal; }
+    .pj-ph,
+    .pj-shot img { position: absolute; left: 0; top: 26px; width: 100%; height: calc(100% - 26px); }
+    .pj-ph {
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      color: white;
+      font-family: var(--font-display, inherit);
+      font-size: 54px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      color: rgba(0, 229, 255, .55);
+      background: linear-gradient(135deg, #0d1b2e, #1a1040);
+    }
+    .pj-shot img { object-fit: cover; object-position: center; }
+    .pj-shot.is-logo img {
+      object-fit: contain;
+      object-position: center;
+      background: #ffffff;
+      padding: 14px 20px;
+    }
+    .pj-body { padding: 20px 22px 24px; }
+    .pj-tag { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--a); }
+    .pj-body h3 { margin: 8px 0 8px; font-size: 22px; color: var(--ink); }
+    .pj-body p { margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: var(--mut); min-height: 68px; }
+    .pj-links { display: flex; gap: 10px; flex-wrap: wrap; min-height: 38px; }
+    .pj-links a {
+      font-size: 13px;
+      color: #031016;
+      background: var(--a);
+      padding: 9px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      transition: .25s;
+    }
+    .pj-links a + a { background: transparent; color: var(--a); border: 1px solid rgba(0, 229, 255, .5); }
+    .pj-links a:hover { color: #031016; text-shadow: none; box-shadow: 0 0 18px rgba(0, 229, 255, .5); }
+    .pj-links a + a:hover { background: var(--a); color: #031016; }
+    .pj-ctrl {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      padding: 0 20px;
+    }
+    .pj-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 229, 255, .4);
+      background: rgba(0, 229, 255, .06);
+      color: var(--a);
+      font-size: 22px;
       cursor: pointer;
-      font-weight: 600;
-      font-family: var(--font-display);
-      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: .25s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-
-    .thumb:hover {
-      background: rgba(255, 255, 255, 0.15);
-      border-color: rgba(255, 255, 255, 0.2);
+    .pj-btn:hover { background: var(--a); color: #031016; box-shadow: 0 0 22px rgba(0, 229, 255, .5); }
+    .pj-btn.sm { width: 36px; height: 36px; font-size: 13px; }
+    .pj-count { min-width: 70px; text-align: center; font-size: 14px; color: var(--mut); font-variant-numeric: tabular-nums; }
+    .pj-prog { width: min(240px, 36vw); height: 3px; background: rgba(255, 255, 255, .1); border-radius: 3px; overflow: hidden; }
+    .pj-prog i { display: block; height: 100%; width: 0; background: var(--a); box-shadow: 0 0 10px var(--a); }
+    @keyframes pjfill { from { width: 0; } to { width: 100%; } }
+    .pj-more { text-align: center; margin-top: 34px; position: relative; z-index: 1; }
+    .pj-more a {
+      display: inline-block;
+      color: var(--a);
+      border: 1px solid rgba(0, 229, 255, .5);
+      padding: 12px 26px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 14px;
+      letter-spacing: .06em;
+      transition: .25s;
     }
-
-    .thumb.active {
-      width: 84px;
-      background: #FFD23F;
-      color: black;
-      border-color: #FFD23F;
-      box-shadow: 0 0 14px rgba(255, 210, 63, 0.28);
+    .pj-more a:hover { background: var(--a); color: #031016; text-shadow: none; box-shadow: 0 0 26px rgba(0, 229, 255, .45); }
+    @media (max-width: 640px) {
+      .pj-stage { height: 540px; }
+      .pj-shot { height: 200px; }
+      .pj { padding: 70px 0 60px; }
     }
-
-    @media (max-width: 768px) {
-      .live-projects-container {
-        height: 540px;
-      }
-      .live-projects-container .content {
-        left: 30px;
-        bottom: 120px;
-        max-width: calc(100% - 60px);
-      }
-      .live-projects-container .content h2 {
-        font-size: 28px;
-      }
-      .live-projects-container .content p {
-        font-size: 15px;
-        line-height: 1.6;
-      }
-      .thumbs {
-        right: 30px;
-        bottom: 30px;
-        gap: 8px;
-      }
-      .thumb {
-        width: 45px;
-        height: 45px;
-        font-size: 14px;
-      }
-      .thumb.active {
-        width: 65px;
-      }
+    @media (prefers-reduced-motion: reduce) {
+      .pj-card { transition: none; }
     }
+    /* ===== END PROJECTS SECTION CSS ===== */
 
     /* --- Contact Section --- */
     .contact-section {
@@ -1846,21 +1924,29 @@
   </main>
 
   <!-- Our Projects Section -->
-  <section id="projects" aria-labelledby="projects-title">
-    <div class="projects-neon-overlay"></div>
-    <div class="container" style="position: relative; z-index: 1;">
-      <h2 id="projects-title" class="reveal">🎯 Live Projects</h2>
-      <p class="lead muted reveal">Websites and digital solutions already launched and serving businesses.</p>
-
-      <div id="liveProjectsSlider" class="live-projects-container reveal" style="margin-top:40px">
-        <!-- Projects loaded dynamically from projects-data.js or Supabase -->
-      </div>
-      <div style="text-align:center;margin-top:40px;">
-          <a href="pages/projects.html" class="btn btn-primary reveal">
-              Check More Work <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
-          </a>
+  <section class="pj" id="projects" aria-labelledby="projects-title">
+    <div class="pj-head">
+      <span class="pj-eyebrow">Portfolio</span>
+      <h2 id="projects-title">Our Projects</h2>
+      <p class="pj-sub">Websites and digital solutions already launched and serving businesses — drag, swipe or use the arrows to explore.</p>
+      <div class="pj-filters" id="pjFilters">
+        <button class="pj-chip on" data-f="all">All</button>
       </div>
     </div>
+
+    <div class="pj-stage" id="pjStage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Our projects">
+      <div class="pj-bignum" id="pjNum">01</div>
+    </div>
+
+    <div class="pj-ctrl">
+      <button class="pj-btn" id="pjPrev" aria-label="Previous project">&#8249;</button>
+      <span class="pj-count" id="pjCount">01 / 03</span>
+      <div class="pj-prog"><i id="pjProg"></i></div>
+      <button class="pj-btn sm" id="pjPlay" aria-label="Pause autoplay">&#10074;&#10074;</button>
+      <button class="pj-btn" id="pjNext" aria-label="Next project">&#8250;</button>
+    </div>
+
+    <div class="pj-more"><a href="pages/projects.html">Check More Work &rarr;</a></div>
   </section>
 
   <!-- Demo Projects -->
@@ -2486,103 +2572,211 @@
 
     // Scroll Spy & Smooth Scroll Event Listeners
     document.addEventListener("DOMContentLoaded", () => {
-      // Render Latest 3 Projects dynamically inside Live Projects Slider
-      const sliderContainer = document.getElementById("liveProjectsSlider");
-      let autoSlideInterval;
-      let currentSlideIndex = 0;
+      // Render Latest 3 Projects dynamically inside Our Projects 3D Carousel
+      const pjStage = document.getElementById("pjStage");
+      const pjNum = document.getElementById("pjNum");
+      const pjCount = document.getElementById("pjCount");
+      const pjProg = document.getElementById("pjProg");
+      const pjPlayBtn = document.getElementById("pjPlay");
+      const pjPrevBtn = document.getElementById("pjPrev");
+      const pjNextBtn = document.getElementById("pjNext");
+      const pjFiltersEl = document.getElementById("pjFilters");
 
-      function initSlider(projects) {
-        if (!sliderContainer || !projects || projects.length === 0) return;
+      const PJ_DUR = 5500;
+      let pjAll = [];
+      let pjList = [];
+      let pjCur = 0;
+      let pjCards = [];
+      let pjTimer = null;
+      let pjHold = false;
+      let pjDragging = false;
+      let pjMoved = false;
+      let pjSx = 0;
+      let pjPlaying = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let pjBound = false;
 
-        // Map fields to normalize local vs Supabase keys and force new local assets
-        const normalizedProjects = projects.map(p => {
+      const pjPad = n => String(n).padStart(2, '0');
+      const pjInitials = s => String(s || 'OF').split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+
+      function normalizeLiveProjects(projects) {
+        return projects.map(p => {
           let title = p.project_name || p.title || "Project";
           let image = p.featured_image || p.image || "";
           let link = p.project_url || p.link || "#";
           let description = p.description || "";
+          let category = p.category || "Live Website";
 
-          // Resolve absolute URLs to local files for testing
+          // Resolve absolute GitHub Pages URLs to local paths
           if (image.startsWith("https://orionfxservis.github.io/Orion-Fx/")) {
             image = image.replace("https://orionfxservis.github.io/Orion-Fx/", "");
           }
-          // Redirect stale filenames to updated files
-          if (image.includes("cbpmms.jpeg")) {
-            image = "assets/project images/building-management.JPG";
+          if (image.startsWith("https://www.orionfx.net/")) {
+            image = image.replace("https://www.orionfx.net/", "");
+          }
+          // Fix space folder path to actual hyphenated folder
+          image = image.replace(/^assets\/project images\//i, "assets/project-images/");
+          image = image.replace(/^assets\/project%20images\//i, "assets/project-images/");
+
+          // Redirect stale filenames to updated local project images
+          if (image.includes("cbpmms.jpeg") || title.toLowerCase().includes("property") || title.toLowerCase().includes("building")) {
+            image = "assets/project-images/building-management.JPG";
           }
           if (image.includes("baji-g.jpeg") || title.toLowerCase().includes("baji")) {
-            image = "assets/project images/bajig.JPG";
+            image = "assets/project-images/bajig.JPG";
           }
-          if (image.includes("ghar-ka-khana.jpeg") && title.toLowerCase().includes("stopbuy")) {
-            image = "assets/project images/stopbuy-logo.png";
+          if (image.includes("ghar-ka-khana.jpeg") || title.toLowerCase().includes("stopbuy")) {
+            image = "assets/project-images/stopbuy-logo.png";
           }
 
-          return { title, image, link, description };
+          const isLogo = /stopbuy-logo\.png$/i.test(image);
+          return { title, image, link, description, category, isLogo };
         });
+      }
 
-        // Render slides HTML with overlay and layout specs
-        let slidesHtml = normalizedProjects.map((project, idx) => `
-          <div class="project ${idx === 0 ? 'active' : ''}">
-            <img src="${project.image}" alt="${project.title}">
-            <div class="overlay"></div>
-            <div class="content">
-              <p>${project.description}</p>
-              <a href="${project.link}" target="_blank" rel="noopener">View Project <i class="fas fa-arrow-right" style="margin-left: 8px;"></i></a>
-            </div>
-          </div>
-        `).join("");
+      function pjTick() {
+        clearTimeout(pjTimer);
+        if (!pjProg) return;
+        pjProg.style.animation = 'none';
+        void pjProg.offsetWidth;
+        pjProg.style.width = '0';
+        if (!pjPlaying || pjHold || document.hidden || pjList.length <= 1) return;
+        pjProg.style.animation = 'pjfill ' + PJ_DUR + 'ms linear forwards';
+        pjTimer = setTimeout(() => pjGo(pjCur + 1), PJ_DUR);
+      }
 
-        // Render thumbs indicators
-        let thumbsHtml = `
-          <div class="thumbs">
-            ${normalizedProjects.map((project, idx) => `
-              <div class="thumb ${idx === 0 ? 'active' : ''}" data-index="${idx}">
-                ${String(idx + 1).padStart(2, '0')}
-              </div>
-            `).join("")}
-          </div>
-        `;
-
-        sliderContainer.innerHTML = slidesHtml + thumbsHtml;
-
-        const slides = sliderContainer.querySelectorAll(".project");
-        const thumbs = sliderContainer.querySelectorAll(".thumbs .thumb");
-
-        function goToSlide(index) {
-          slides.forEach(s => s.classList.remove("active"));
-          thumbs.forEach(t => t.classList.remove("active"));
-
-          slides[index].classList.add("active");
-          thumbs[index].classList.add("active");
-          currentSlideIndex = index;
-        }
-
-        function startAutoSlide() {
-          stopAutoSlide();
-          autoSlideInterval = setInterval(() => {
-            let nextIndex = (currentSlideIndex + 1) % slides.length;
-            goToSlide(nextIndex);
-          }, 5000); // 5s loop
-        }
-
-        function stopAutoSlide() {
-          if (autoSlideInterval) {
-            clearInterval(autoSlideInterval);
+      function pjLayout() {
+        const n = pjList.length;
+        if (!n) return;
+        const w = pjCards[0] ? pjCards[0].offsetWidth : 380;
+        const gap = w * 0.58;
+        pjCards.forEach((el, i) => {
+          let d = i - pjCur;
+          if (n > 2) {
+            if (d > n / 2) d -= n;
+            if (d < -n / 2) d += n;
           }
+          const a = Math.abs(d);
+          const vis = a <= 3;
+          el.style.transform = 'translateX(calc(-50% + ' + (d * gap) + 'px)) translateZ(' + (-a * 90) + 'px) rotateY(' + (-d * 16) + 'deg) scale(' + (1 - a * 0.1) + ')';
+          el.style.opacity = vis ? Math.max(0, 1 - a * 0.2) : 0;
+          el.style.zIndex = 100 - a;
+          el.style.filter = a ? 'brightness(' + (1 - a * 0.2) + ')' : 'none';
+          el.style.pointerEvents = vis ? 'auto' : 'none';
+          el.classList.toggle('on', d === 0);
+          el.querySelectorAll('a').forEach(l => { l.tabIndex = d === 0 ? 0 : -1; });
+        });
+        if (pjNum) pjNum.textContent = pjPad(pjCur + 1);
+        if (pjCount) pjCount.textContent = pjPad(pjCur + 1) + ' / ' + pjPad(n);
+        pjTick();
+      }
+
+      function pjGo(i) {
+        const n = pjList.length;
+        if (!n) return;
+        pjCur = ((i % n) + n) % n;
+        pjLayout();
+      }
+
+      function pjRenderCards() {
+        if (!pjStage) return;
+        pjCards.forEach(c => c.remove());
+        pjCards = pjList.map((p, i) => {
+          const el = document.createElement('article');
+          el.className = 'pj-card';
+          el.dataset.i = i;
+          el.setAttribute('role', 'group');
+          el.setAttribute('aria-label', (i + 1) + ' of ' + pjList.length);
+          const linksHtml = (p.link && p.link !== '#')
+            ? '<a href="' + p.link + '" target="_blank" rel="noopener">View Project</a>'
+            : '';
+          el.innerHTML =
+            '<div class="pj-shot' + (p.isLogo ? ' is-logo' : '') + '">' +
+              '<div class="pj-bar"><s></s><s></s><s></s><em>live project</em></div>' +
+              '<div class="pj-ph">' + pjInitials(p.title) + '</div>' +
+              '<img src="' + p.image + '" alt="' + p.title + '" draggable="false" onerror="this.remove()">' +
+            '</div>' +
+            '<div class="pj-body">' +
+              '<span class="pj-tag">' + p.category + '</span>' +
+              '<h3>' + p.title + '</h3>' +
+              '<p>' + p.description + '</p>' +
+              '<div class="pj-links">' + linksHtml + '</div>' +
+            '</div>';
+          pjStage.appendChild(el);
+          return el;
+        });
+        pjLayout();
+      }
+
+      function pjRenderFilters() {
+        if (!pjFiltersEl) return;
+        const cats = [...new Set(pjAll.map(p => p.category).filter(Boolean))];
+        pjFiltersEl.innerHTML =
+          '<button class="pj-chip on" data-f="all">All</button>' +
+          cats.map(cat => '<button class="pj-chip" data-f="' + cat + '">' + cat + '</button>').join('');
+      }
+
+      function pjBindEvents() {
+        if (pjBound || !pjStage) return;
+        pjBound = true;
+
+        if (pjNextBtn) pjNextBtn.onclick = () => pjGo(pjCur + 1);
+        if (pjPrevBtn) pjPrevBtn.onclick = () => pjGo(pjCur - 1);
+        if (pjPlayBtn) {
+          if (!pjPlaying) {
+            pjPlayBtn.innerHTML = '&#9654;';
+            pjPlayBtn.setAttribute('aria-label', 'Play autoplay');
+          }
+          pjPlayBtn.onclick = () => {
+            pjPlaying = !pjPlaying;
+            pjPlayBtn.innerHTML = pjPlaying ? '&#10074;&#10074;' : '&#9654;';
+            pjPlayBtn.setAttribute('aria-label', pjPlaying ? 'Pause autoplay' : 'Play autoplay');
+            pjTick();
+          };
         }
 
-        // Add Click Trigger to Thumbs
-        thumbs.forEach((thumb, idx) => {
-          thumb.addEventListener("click", () => {
-            goToSlide(idx);
-            startAutoSlide(); // Reset auto slide timer on interaction
+        pjStage.addEventListener('keydown', e => {
+          if (e.key === 'ArrowRight') pjGo(pjCur + 1);
+          if (e.key === 'ArrowLeft') pjGo(pjCur - 1);
+        });
+        pjStage.addEventListener('pointerdown', e => { pjDragging = true; pjMoved = false; pjSx = e.clientX; });
+        window.addEventListener('pointerup', e => {
+          if (!pjDragging) return;
+          pjDragging = false;
+          const dx = e.clientX - pjSx;
+          if (Math.abs(dx) > 50) { pjMoved = true; pjGo(pjCur + (dx < 0 ? 1 : -1)); }
+        });
+        pjStage.addEventListener('click', e => {
+          if (pjMoved) { e.preventDefault(); e.stopPropagation(); pjMoved = false; return; }
+          const c = e.target.closest('.pj-card');
+          if (c && !c.classList.contains('on')) { e.preventDefault(); pjGo(+c.dataset.i); }
+        }, true);
+        pjStage.addEventListener('mouseenter', () => { pjHold = true; pjTick(); });
+        pjStage.addEventListener('mouseleave', () => { pjHold = false; pjTick(); });
+        pjStage.addEventListener('focusin', () => { pjHold = true; pjTick(); });
+        pjStage.addEventListener('focusout', () => { pjHold = false; pjTick(); });
+        document.addEventListener('visibilitychange', pjTick);
+        window.addEventListener('resize', pjLayout);
+
+        if (pjFiltersEl) {
+          pjFiltersEl.addEventListener('click', e => {
+            const b = e.target.closest('.pj-chip');
+            if (!b) return;
+            pjFiltersEl.querySelectorAll('.pj-chip').forEach(x => x.classList.toggle('on', x === b));
+            pjList = b.dataset.f === 'all' ? pjAll.slice() : pjAll.filter(p => p.category === b.dataset.f);
+            pjCur = 0;
+            pjRenderCards();
           });
-        });
+        }
+      }
 
-        // Hover pause/resume functionality
-        sliderContainer.addEventListener("mouseenter", stopAutoSlide);
-        sliderContainer.addEventListener("mouseleave", startAutoSlide);
-
-        startAutoSlide();
+      function initSlider(projects) {
+        if (!pjStage || !projects || projects.length === 0) return;
+        pjAll = normalizeLiveProjects(projects);
+        pjList = pjAll.slice();
+        pjCur = 0;
+        pjRenderFilters();
+        pjBindEvents();
+        pjRenderCards();
       }
 
       function renderLocalFallbackProjects() {
@@ -2594,7 +2788,9 @@
         }
       }
 
-      if (sliderContainer) {
+      if (pjStage) {
+        // Render local 3 projects immediately so cards are visible without waiting
+        renderLocalFallbackProjects();
         if (window.supabase && typeof SUPABASE_URL !== 'undefined' && !SUPABASE_URL.includes("your-project-id")) {
           supabase.from('projects')
             .select('*')
@@ -2602,26 +2798,19 @@
             .limit(3)
             .then(({ data: projects, error }) => {
               if (error || !projects || projects.length === 0) {
-                // Try alternate ordering if completion_date fails
                 supabase.from('projects')
                   .select('*')
                   .order('created_at', { ascending: false })
                   .limit(3)
                   .then(({ data: altProjects, error: altError }) => {
-                    if (altError || !altProjects || altProjects.length === 0) {
-                      renderLocalFallbackProjects();
-                    } else {
+                    if (!altError && altProjects && altProjects.length > 0) {
                       initSlider(altProjects);
                     }
                   });
               } else {
                 initSlider(projects);
               }
-            }).catch(() => {
-              renderLocalFallbackProjects();
-            });
-        } else {
-          renderLocalFallbackProjects();
+            }).catch(() => {});
         }
       }
 
