@@ -80,9 +80,31 @@
   window.gtag('set', 'ads_data_redaction', !initialPrefs.advertising);
   window.gtag('set', 'url_passthrough', true);
 
+  function clearNonEssentialCookies(prefs) {
+    if (prefs.analytics) return;
+    try {
+      var cookies = document.cookie ? document.cookie.split(';') : [];
+      var host = window.location.hostname || '';
+      var rootDomain = host.replace(/^www\./i, '');
+      var domains = ['', host, '.' + host, rootDomain, '.' + rootDomain];
+      for (var i = 0; i < cookies.length; i++) {
+        var name = cookies[i].split('=')[0].trim();
+        if (/^(_ga|_gid|_gat)/i.test(name)) {
+          for (var j = 0; j < domains.length; j++) {
+            var domPart = domains[j] ? '; domain=' + domains[j] : '';
+            document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + domPart + '; SameSite=Lax';
+          }
+        }
+      }
+    } catch (e) {
+      // Ignore cookie deletion errors in restricted environments
+    }
+  }
+
   function applyConsentUpdate(prefs) {
     var record = writeSavedConsent(prefs);
     savedConsent = record;
+    clearNonEssentialCookies(record);
     var payload = buildGoogleConsentPayload(record);
     window.gtag('consent', 'update', payload);
     window.gtag('set', 'ads_data_redaction', !record.advertising);
