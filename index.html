@@ -1049,6 +1049,72 @@
     }
     /* ===== END PROJECTS SECTION CSS ===== */
 
+    /* --- AdSense Banner Placeholders --- */
+    .ad-slot-wrapper {
+      width: 100%;
+      max-width: 970px;
+      margin: 28px auto 48px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ad-slot-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      opacity: 0.75;
+    }
+
+    .ad-slot-box {
+      min-height: 100px;
+      padding: 20px 24px;
+      border-radius: 16px;
+      border: 1.5px dashed rgba(39, 225, 174, 0.4);
+      background: rgba(10, 15, 30, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: border-color 0.25s ease;
+    }
+
+    .ad-slot-badge {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      color: #27e1ae;
+      background: rgba(39, 225, 174, 0.12);
+      border: 1px solid rgba(39, 225, 174, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .ad-slot-note {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 640px) {
+      .ad-slot-wrapper {
+        margin: 20px auto 36px;
+      }
+      .ad-slot-box {
+        min-height: 90px;
+        padding: 16px;
+      }
+    }
+
     /* --- Contact Section --- */
     .contact-section {
       padding: 100px 0;
@@ -1839,6 +1905,16 @@
       <!-- Container end removed -->
     </section>
 
+    <!-- AdSense Placement 1: Between Services and Our Process -->
+    <div id="ad-placement-1" class="ad-slot-wrapper reveal" role="complementary" aria-label="Advertisement">
+      <span class="ad-slot-label">Advertisement</span>
+      <div class="ad-slot-box">
+        <!-- Replace placeholder below with your Google AdSense <ins class="adsbygoogle"> unit -->
+        <span class="ad-slot-badge">Ad Placement 1 — Responsive Banner</span>
+        <p class="ad-slot-note">728 &times; 90 / 970 &times; 90 Responsive AdSense Slot (Services &rarr; Process)</p>
+      </div>
+    </div>
+
     <!-- Process Section -->
     <section id="process" aria-labelledby="process-title">
       <h2 id="process-title" class="reveal">Our Process</h2>
@@ -1921,6 +1997,16 @@
         </article>
       </div>
     </section>
+
+    <!-- AdSense Placement 2: Between Pricing and Our Projects -->
+    <div id="ad-placement-2" class="ad-slot-wrapper reveal" role="complementary" aria-label="Advertisement">
+      <span class="ad-slot-label">Advertisement</span>
+      <div class="ad-slot-box">
+        <!-- Replace placeholder below with your Google AdSense <ins class="adsbygoogle"> unit -->
+        <span class="ad-slot-badge">Ad Placement 2 — Responsive Banner</span>
+        <p class="ad-slot-note">728 &times; 90 / 970 &times; 90 Responsive AdSense Slot (Pricing &rarr; Projects)</p>
+      </div>
+    </div>
   </main>
 
   <!-- Our Projects Section -->
