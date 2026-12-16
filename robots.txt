@@ -1,23 +1,16 @@
-
-# Allow all search engine crawlers
+# Orion Fx — crawler access
+# Public website content is available for search and discovery.
 User-agent: *
 Allow: /
 
-# Google Search crawler
-User-agent: Googlebot
+# OpenAI search crawler: allow discovery in ChatGPT search.
+User-agent: OAI-SearchBot
 Allow: /
 
-# Google Images crawler
-User-agent: Googlebot-Image
-Allow: /
+# OpenAI model-training crawler: disallowed by default.
+# This does not block OAI-SearchBot or user-initiated page visits.
+User-agent: GPTBot
+Disallow: /
 
-# Google AdSense crawler
-User-agent: Mediapartners-Google
-Allow: /
-
-# Google Ads site verification crawler
-User-agent: Google-Display-Ads-Bot
-Allow: /
-
-# XML Sitemap
+# Sitemap
 Sitemap: https://www.orionfx.net/sitemap.xml
