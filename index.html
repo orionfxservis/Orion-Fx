@@ -1783,7 +1783,7 @@
 
   <header id="header">
     <div class="container nav">
-      <a href="#home" class="brand" aria-label="Orion Fx — Back to top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); return false;">
+      <a href="https://www.orionfx.net/" class="brand" data-home-link="true" aria-label="Orion Fx — Home">
         <img src="assets/logo/logo-new.png" alt="Orion Fx Logo" class="brand-logo">
         <span class="dot" aria-hidden="true"></span>
         <span>Orion Fx</span>
@@ -1791,7 +1791,7 @@
       <nav aria-label="Primary navigation">
         <!-- Desktop Menu -->
         <ul>
-          <li><a href="#home" class="active">Home</a></li>
+          <li><a href="https://www.orionfx.net/" class="active" data-home-link="true">Home</a></li>
           <li><a href="pages/about-us.html">About Us</a></li>
           <li><a href="#services">Services</a></li>
           <li><a href="#process">Process</a></li>
@@ -1816,7 +1816,7 @@
     <button
       style="position:absolute; top:24px; right:24px; background:none; border:none; color:#fff; font-size:32px; cursor:pointer;"
       onclick="toggleMobileMenu()">×</button>
-    <a href="#home" onclick="toggleMobileMenu()">Home</a>
+    <a href="https://www.orionfx.net/" data-home-link="true" onclick="toggleMobileMenu()">Home</a>
     <a href="pages/about-us.html" onclick="toggleMobileMenu()">About Us</a>
     <a href="#services" onclick="toggleMobileMenu()">Services</a>
     <a href="#process" onclick="toggleMobileMenu()">Process</a>
@@ -2595,7 +2595,7 @@
       <div class="footer-grid">
         <!-- Brand Col -->
         <div class="footer-brand">
-          <a href="#home" class="brand" style="margin-bottom: 14px;" aria-label="Orion Fx — Back to top" onclick="window.scrollTo({ top: 0, behavior: 'smooth' }); return false;">
+          <a href="https://www.orionfx.net/" class="brand" data-home-link="true" style="margin-bottom: 14px;" aria-label="Orion Fx — Home">
             <img src="assets/logo/logo-new.png" alt="Orion Fx Logo" class="brand-logo">
             <span class="dot"></span>
             <span>Orion Fx</span>
@@ -3126,12 +3126,30 @@
 
         navLinks.forEach(link => {
           link.classList.remove('active');
-          const href = link.getAttribute('href');
-          if (href === `#${currentSection}` || href.endsWith(`#${currentSection}`)) {
+          const href = link.getAttribute('href') || '';
+          if (link.dataset.homeLink === 'true' && (!currentSection || currentSection === 'home')) {
+            link.classList.add('active');
+          } else if (currentSection && (href === `#${currentSection}` || href.endsWith(`#${currentSection}`))) {
             link.classList.add('active');
           }
         });
       }
+
+      // Remove #home from URL bar on load/refresh so default URL stays https://www.orionfx.net/
+      if (window.location.hash === '#home') {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+
+      // Clean scroll-to-top handler for logo and Home links (keeps clean URL without #home)
+      document.querySelectorAll('[data-home-link="true"]').forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          if (window.location.hash) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        });
+      });
 
       window.addEventListener('scroll', updateActiveMenu);
       window.addEventListener('resize', updateActiveMenu);
@@ -3143,6 +3161,11 @@
           e.preventDefault();
           const targetId = this.getAttribute('href');
           if (targetId === '#') return;
+          if (targetId === '#home') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+            return;
+          }
           const targetElement = document.querySelector(targetId);
           if (targetElement) {
             const headerOffset = 80;
