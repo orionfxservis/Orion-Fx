@@ -31,6 +31,7 @@ Service scope, pricing, delivery schedules and outcomes depend on each project's
 ## Website sections and resources
 
 - [Homepage](https://www.orionfx.net/): Overview of Orion Fx, services, process, pricing, projects, applications, blog and FAQs.
+- [About Us](https://www.orionfx.net/pages/about-us.html): Company overview, mission, vision, services, experience, project approach and Karachi location.
 - [Projects](https://www.orionfx.net/pages/projects.html): Selected project work and portfolio information.
 - [Mobile Applications](https://www.orionfx.net/mobile-apps/MyBeatBox/): MyBeatBox mobile application information.
 - [SaaS Applications](https://www.orionfx.net/pages/saas-applications.html): Online business tools and SaaS solutions.
