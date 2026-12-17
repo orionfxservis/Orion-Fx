@@ -1130,107 +1130,204 @@
       }
     }
 
-    /* --- Homepage Pricing Comparison Table --- */
-    .pricing-table-card {
-      margin-top: 32px;
+    /* --- Homepage 3-Column Pricing List --- */
+    .pricing-list-grid {
+      margin-top: 36px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .price-col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-top: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: var(--radius);
-      padding: 24px;
+      border-radius: 22px;
+      padding: 30px 26px 26px;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       box-shadow: var(--shadow);
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
     }
 
-    .pricing-table-wrap {
-      overflow-x: auto;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    .price-col:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0, 229, 255, 0.35);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
     }
 
-    table.home-pricing-table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 620px;
-      text-align: center;
+    .price-col.featured {
+      background: linear-gradient(165deg, rgba(0, 229, 255, 0.11) 0%, rgba(12, 18, 36, 0.92) 55%, rgba(99, 102, 241, 0.08) 100%);
+      border-color: rgba(0, 229, 255, 0.48);
+      box-shadow: 0 20px 50px rgba(0, 229, 255, 0.12), var(--shadow);
     }
 
-    table.home-pricing-table th,
-    table.home-pricing-table td {
-      padding: 14px 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      font-size: 14px;
+    .price-col-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    table.home-pricing-table thead th {
-      background: rgba(255, 255, 255, 0.04);
+    .price-tier-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+    }
+
+    .price-col.featured .price-tier-pill {
+      color: #030508;
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .price-col-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--primary);
+      font-size: 16px;
+    }
+
+    .price-col h3 {
+      margin: 0 0 8px;
       font-family: var(--font-display);
-      font-size: 15px;
+      font-size: 22px;
       font-weight: 700;
       color: #fff;
     }
 
-    table.home-pricing-table th:first-child,
-    table.home-pricing-table td:first-child {
-      text-align: left;
-      font-weight: 500;
-      color: #e2e8f0;
+    .price-col-desc {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      min-height: 42px;
     }
 
-    table.home-pricing-table tbody tr:hover {
-      background: rgba(255, 255, 255, 0.025);
+    .price-amount-box {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      margin-bottom: 20px;
     }
 
-    table.home-pricing-table tbody tr:last-child td {
-      border-bottom: none;
+    .price-col.featured .price-amount-box {
+      background: rgba(0, 229, 255, 0.08);
+      border-color: rgba(0, 229, 255, 0.24);
     }
 
-    table.home-pricing-table .col-pop {
-      background: rgba(0, 229, 255, 0.06);
+    .price-amount {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #fff;
+      letter-spacing: -0.02em;
     }
 
-    table.home-pricing-table thead th.col-pop {
-      background: rgba(0, 229, 255, 0.15);
+    .price-col.featured .price-amount {
       color: var(--primary);
     }
 
-    .pt-pop-tag {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 2px 8px;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #030508;
-      background: var(--primary);
-      border-radius: 999px;
-      vertical-align: middle;
+    .price-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
     }
 
-    .pt-price {
-      font-family: var(--font-display);
-      font-size: 17px;
-      font-weight: 700;
-      color: #fff;
+    .price-highlights {
+      list-style: none;
+      margin: 0 0 22px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
     }
 
-    .pt-yes {
+    .price-highlights li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .price-highlights li i {
       color: #27e1ae;
-      font-weight: 600;
+      font-size: 13px;
+      margin-top: 4px;
+      flex-shrink: 0;
     }
 
-    .pt-dash {
-      color: #64748b;
+    .price-scope-note {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 18px;
+      line-height: 1.45;
     }
 
-    .pricing-table-actions {
+    .price-scope-note strong {
+      color: #f1f5f9;
+    }
+
+    .price-col-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .price-col-actions .btn {
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .pricing-footer-cta {
+      margin-top: 32px;
       display: flex;
       justify-content: center;
+      align-items: center;
       gap: 14px;
       flex-wrap: wrap;
-      margin-top: 28px;
+    }
+
+    @media (max-width: 980px) {
+      .pricing-list-grid {
+        grid-template-columns: 1fr;
+        max-width: 540px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .price-col-desc {
+        min-height: 0;
+      }
     }
 
     /* --- Contact Section --- */
@@ -2080,110 +2177,93 @@
     <!-- Pricing Section -->
     <section id="pricing" aria-labelledby="pricing-title">
       <h2 id="pricing-title" class="reveal">Flexible Website &amp; Digital Service Pricing</h2>
-      <p class="lead muted reveal">Compare our Starter, Business, and Custom website packages at a glance.</p>
+      <p class="lead muted reveal">Choose the right solution for your business &mdash; click More Details to view complete deliverables and package comparison.</p>
 
-      <div class="pricing-table-card reveal">
-        <div class="pricing-table-wrap">
-          <table class="home-pricing-table" aria-label="Orion Fx Package Comparison">
-            <thead>
-              <tr>
-                <th>Feature</th>
-                <th>Starter</th>
-                <th class="col-pop">Business <span class="pt-pop-tag">Popular</span></th>
-                <th>Custom</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Price</td>
-                <td class="pt-price">Rs. 10,000+</td>
-                <td class="col-pop pt-price" style="color: var(--primary);">Rs. 30,000+</td>
-                <td class="pt-price">Custom</td>
-              </tr>
-              <tr>
-                <td>Website pages</td>
-                <td>1</td>
-                <td class="col-pop"><strong>Up to 5</strong></td>
-                <td>As required</td>
-              </tr>
-              <tr>
-                <td>Responsive design</td>
-                <td class="pt-yes"><i class="fas fa-check"></i> Yes</td>
-                <td class="col-pop pt-yes"><i class="fas fa-check"></i> Yes</td>
-                <td class="pt-yes"><i class="fas fa-check"></i> Yes</td>
-              </tr>
-              <tr>
-                <td>Admin panel</td>
-                <td class="pt-dash">&mdash;</td>
-                <td class="col-pop pt-yes"><i class="fas fa-check"></i> Yes</td>
-                <td class="pt-yes"><i class="fas fa-check"></i> Yes</td>
-              </tr>
-              <tr>
-                <td>Basic SEO</td>
-                <td class="pt-yes"><i class="fas fa-check"></i> Yes</td>
-                <td class="col-pop pt-yes"><i class="fas fa-check"></i> Yes</td>
-                <td class="pt-yes"><i class="fas fa-check"></i> Yes</td>
-              </tr>
-              <tr>
-                <td>Full SEO</td>
-                <td class="pt-dash">&mdash;</td>
-                <td class="col-pop pt-yes"><i class="fas fa-check"></i> Yes</td>
-                <td>As required</td>
-              </tr>
-              <tr>
-                <td>GEO</td>
-                <td class="pt-dash">&mdash;</td>
-                <td class="col-pop pt-yes"><i class="fas fa-check"></i> Yes</td>
-                <td class="pt-yes"><i class="fas fa-check"></i> Yes</td>
-              </tr>
-              <tr>
-                <td>AEO</td>
-                <td class="pt-dash">&mdash;</td>
-                <td class="col-pop pt-yes"><i class="fas fa-check"></i> Yes</td>
-                <td class="pt-yes"><i class="fas fa-check"></i> Yes</td>
-              </tr>
-              <tr>
-                <td>AIO</td>
-                <td class="pt-dash">&mdash;</td>
-                <td class="col-pop pt-yes"><i class="fas fa-check"></i> Yes</td>
-                <td class="pt-yes"><i class="fas fa-check"></i> Yes</td>
-              </tr>
-              <tr>
-                <td>SXO</td>
-                <td class="pt-dash">&mdash;</td>
-                <td class="col-pop pt-yes"><i class="fas fa-check"></i> Yes</td>
-                <td class="pt-yes"><i class="fas fa-check"></i> Yes</td>
-              </tr>
-              <tr>
-                <td>Sitemap &amp; robots.txt</td>
-                <td>Basic setup</td>
-                <td class="col-pop pt-yes"><i class="fas fa-check"></i> Yes</td>
-                <td>As required</td>
-              </tr>
-              <tr>
-                <td>Schema markup</td>
-                <td class="pt-dash">&mdash;</td>
-                <td class="col-pop pt-yes"><i class="fas fa-check"></i> Yes</td>
-                <td>As required</td>
-              </tr>
-              <tr>
-                <td>Post-launch support</td>
-                <td>Basic</td>
-                <td class="col-pop"><strong>1 month</strong></td>
-                <td>As agreed</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <div class="pricing-list-grid">
+        <!-- Column 1: Starter Website -->
+        <article class="price-col reveal">
+          <div class="price-col-top">
+            <span class="price-tier-pill">Entry Level</span>
+            <span class="price-col-icon" aria-hidden="true"><i class="fas fa-rocket"></i></span>
+          </div>
+          <h3>Starter Website</h3>
+          <p class="price-col-desc">A simple and affordable online presence for startups and small businesses.</p>
+          <div class="price-amount-box">
+            <div class="price-amount">Rs. 10,000+</div>
+            <div class="price-sub">1-page website &middot; Basic SEO</div>
+          </div>
+          <ul class="price-highlights">
+            <li><i class="fas fa-check"></i><span>1 professionally designed website page</span></li>
+            <li><i class="fas fa-check"></i><span>Mobile-responsive, modern layout</span></li>
+            <li><i class="fas fa-check"></i><span>Basic on-page SEO &amp; indexing setup</span></li>
+            <li><i class="fas fa-check"></i><span>Domain &amp; hosting setup assistance</span></li>
+            <li><i class="fas fa-check"></i><span>Contact details &amp; basic speed optimization</span></li>
+          </ul>
+          <div class="price-scope-note"><strong>SEO Scope:</strong> Basic SEO only (excludes full GEO, AEO, AIO &amp; SXO).</div>
+          <div class="price-col-actions">
+            <a href="pages/pricing.html#starter" class="btn btn-ghost">More Details <i class="fas fa-arrow-right" style="margin-left: 6px;"></i></a>
+          </div>
+        </article>
 
-        <div class="pricing-table-actions">
-          <a href="pages/pricing.html" class="btn btn-primary">
-            More Details <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
-          </a>
-          <a href="#contact" class="btn btn-ghost">
-            Get a Custom Quote
-          </a>
-        </div>
+        <!-- Column 2: Business Website -->
+        <article class="price-col featured reveal">
+          <div class="price-col-top">
+            <span class="price-tier-pill">Most Popular</span>
+            <span class="price-col-icon" aria-hidden="true"><i class="fas fa-briefcase"></i></span>
+          </div>
+          <h3>Business Website</h3>
+          <p class="price-col-desc">Complete professional business website with Admin Panel and advanced search &amp; AI visibility.</p>
+          <div class="price-amount-box">
+            <div class="price-amount">Rs. 30,000+</div>
+            <div class="price-sub">Up to 5 pages &middot; Admin Panel &middot; 1 month support</div>
+          </div>
+          <ul class="price-highlights">
+            <li><i class="fas fa-check"></i><span>Up to 5 custom, fully responsive pages</span></li>
+            <li><i class="fas fa-check"></i><span>Admin panel for managing supported content</span></li>
+            <li><i class="fas fa-check"></i><span>Contact forms &amp; WhatsApp integration</span></li>
+            <li><i class="fas fa-check"></i><span>Full Technical &amp; On-Page SEO + Schema Markup</span></li>
+            <li><i class="fas fa-check"></i><span>GEO, AEO, AIO &amp; SXO optimization included</span></li>
+            <li><i class="fas fa-check"></i><span>GSC &amp; Analytics setup + 1 month support</span></li>
+          </ul>
+          <div class="price-scope-note"><strong>Best For:</strong> Businesses, agencies &amp; service providers seeking full visibility.</div>
+          <div class="price-col-actions">
+            <a href="pages/pricing.html#business" class="btn btn-primary">More Details <i class="fas fa-arrow-right" style="margin-left: 6px;"></i></a>
+          </div>
+        </article>
+
+        <!-- Column 3: Custom Solution -->
+        <article class="price-col reveal">
+          <div class="price-col-top">
+            <span class="price-tier-pill">Tailored Scope</span>
+            <span class="price-col-icon" aria-hidden="true"><i class="fas fa-layer-group"></i></span>
+          </div>
+          <h3>Custom Solution</h3>
+          <p class="price-col-desc">Advanced websites, web applications, and business systems built to your requirements.</p>
+          <div class="price-amount-box">
+            <div class="price-amount">Custom Quote</div>
+            <div class="price-sub">Scoped to features &amp; integrations</div>
+          </div>
+          <ul class="price-highlights">
+            <li><i class="fas fa-check"></i><span>Custom web applications &amp; SaaS development</span></li>
+            <li><i class="fas fa-check"></i><span>E-commerce &amp; multi-vendor platforms</span></li>
+            <li><i class="fas fa-check"></i><span>Admin dashboards &amp; management systems</span></li>
+            <li><i class="fas fa-check"></i><span>Database, API &amp; workflow integrations</span></li>
+            <li><i class="fas fa-check"></i><span>Advanced SEO, GEO, AEO, AIO &amp; SXO solutions</span></li>
+          </ul>
+          <div class="price-scope-note"><strong>Best For:</strong> Custom software, automation &amp; scalable digital platforms.</div>
+          <div class="price-col-actions">
+            <a href="pages/pricing.html#custom" class="btn btn-ghost">More Details <i class="fas fa-arrow-right" style="margin-left: 6px;"></i></a>
+          </div>
+        </article>
+      </div>
+
+      <div class="pricing-footer-cta reveal">
+        <a href="pages/pricing.html" class="btn btn-primary">
+          More Details <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
+        </a>
+        <a href="#contact" class="btn btn-ghost">
+          Get a Custom Quote
+        </a>
       </div>
     </section>
 
