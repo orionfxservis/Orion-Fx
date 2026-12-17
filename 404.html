@@ -1,17 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Google Consent Mode v2 & Cookie Consent Manager -->
+  <!-- Google Consent Mode v2 & Cookie Consent Manager (loads GA4 G-V30P34DC80 only after consent) -->
   <script src="/js/cookie-consent.js"></script>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V30P34DC80"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-V30P34DC80');
-  </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>404 - Page Not Found | Orion Fx</title>
@@ -145,7 +136,7 @@
       <a href="/pages/cookie-policy.html" style="color: var(--muted); text-decoration: none;">Cookie Policy</a>
       <a href="/pages/disclaimer.html" style="color: var(--muted); text-decoration: none;">Disclaimer</a>
       <a href="/pages/acceptable-use-policy.html" style="color: var(--muted); text-decoration: none;">Acceptable Use Policy</a>
-      <a href="#" data-cookie-settings style="color: var(--muted); text-decoration: none;">Cookie Settings</a>
+      <button type="button" class="cookie-settings-btn" data-cookie-settings onclick="window.OrionConsent && window.OrionConsent.openSettings()" style="color: var(--muted);">Cookie Settings</button>
     </footer>
   </div>
 </body>
