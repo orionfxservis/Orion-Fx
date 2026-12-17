@@ -2,17 +2,8 @@
 <html lang="en">
 
 <head>
-  <!-- Google Consent Mode v2 & Cookie Consent Manager -->
+  <!-- Google Consent Mode v2 & Cookie Consent Manager (loads GA4 G-V30P34DC80 only after consent) -->
   <script src="../js/cookie-consent.js"></script>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V30P34DC80"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-V30P34DC80');
-  </script>
   <link rel="canonical" href="https://www.orionfx.net/pages/terms-of-service.html" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -838,7 +829,7 @@
         <a href="cookie-policy.html">Cookie Policy</a>
         <a href="disclaimer.html">Disclaimer</a>
         <a href="acceptable-use-policy.html">Acceptable Use Policy</a>
-        <a href="#" data-cookie-settings>Cookie Settings</a>
+        <button type="button" class="cookie-settings-btn" data-cookie-settings onclick="window.OrionConsent && window.OrionConsent.openSettings()">Cookie Settings</button>
       </div>
       <p>&copy; 2026 Orion Fx. All rights reserved.</p>
     </div>

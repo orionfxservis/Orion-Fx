@@ -2,17 +2,8 @@
 <html lang="en">
 
 <head>
-  <!-- Google Consent Mode v2 & Cookie Consent Manager -->
+  <!-- Google Consent Mode v2 & Cookie Consent Manager (loads GA4 G-V30P34DC80 only after consent) -->
   <script src="../js/cookie-consent.js"></script>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V30P34DC80"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-V30P34DC80');
-  </script>
   <link rel="canonical" href="https://www.orionfx.net/pages/cookie-policy.html" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -612,7 +603,7 @@
       <hr />
 
       <h2>9. How to Manage and Control Cookies</h2>
-      <p>You can manage cookies through your browser settings and available <a href="#" data-cookie-settings>website cookie preference controls</a>.</p>
+      <p>You can manage cookies through your browser settings and available <button type="button" class="cookie-settings-btn" data-cookie-settings onclick="window.OrionConsent && window.OrionConsent.openSettings()">website cookie preference controls</button>.</p>
       <p>Most modern browsers allow you to:</p>
       <ul>
         <li>View stored cookies.</li>
@@ -626,7 +617,7 @@
       <p>You can find cookie management options in the privacy or security settings of browsers such as Google Chrome, Mozilla Firefox, Microsoft Edge and Apple Safari.</p>
 
       <h3>9.1 Website Cookie Preferences</h3>
-      <p>Where a cookie preference or consent management tool is provided, visitors can use it to review and change their available cookie choices — <a href="#" data-cookie-settings>open Cookie Settings</a>.</p>
+      <p>Where a cookie preference or consent management tool is provided, visitors can use it to review and change their available cookie choices — <button type="button" class="cookie-settings-btn" data-cookie-settings onclick="window.OrionConsent && window.OrionConsent.openSettings()">open Cookie Settings</button>.</p>
       <p>Where consent is legally required, non-essential cookies and similar technologies should not be activated before the relevant consent is obtained.</p>
       <p>Visitors may also withdraw or change consent through the available preference controls, subject to applicable law.</p>
 
@@ -749,7 +740,7 @@
         <a href="cookie-policy.html">Cookie Policy</a>
         <a href="disclaimer.html">Disclaimer</a>
         <a href="acceptable-use-policy.html">Acceptable Use Policy</a>
-        <a href="#" data-cookie-settings>Cookie Settings</a>
+        <button type="button" class="cookie-settings-btn" data-cookie-settings onclick="window.OrionConsent && window.OrionConsent.openSettings()">Cookie Settings</button>
       </div>
       <p>&copy; 2026 Orion Fx. All rights reserved.</p>
     </div>
