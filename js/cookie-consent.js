@@ -1,14 +1,19 @@
 /* ==========================================================================
-   Orion Fx — Shared Google Consent Mode v2 & Cookie Consent Manager
-   Load synchronously in <head> BEFORE Google tag (gtag.js) on every page.
+   Orion Fx — Consent Management System & Google Consent Mode v2
+   - Blocks optional Google Analytics (G-V30P34DC80) until explicit consent.
+   - Keeps Essential Cookies active; Preference, Analytics & Advertising off by default.
+   - Saves choice, policy version, and ISO timestamp in localStorage.
+   - Provides persistent Preference Centre via window.OrionConsent.openSettings().
    ========================================================================== */
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'orionfx_cookie_consent_v1';
-  var CONSENT_VERSION = 1;
+  var STORAGE_KEY = 'orionfx_cookie_consent_v2';
+  var POLICY_VERSION = '2026-12-17';
+  var GA_MEASUREMENT_ID = 'G-V30P34DC80';
+  var gaScriptLoaded = false;
 
-  // Ensure dataLayer and gtag exist before Google tags execute
+  // Ensure dataLayer and gtag exist for Google Consent Mode v2
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () {
     window.dataLayer.push(arguments);
@@ -19,14 +24,14 @@
       var raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       var parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object' || parsed.version !== CONSENT_VERSION) {
+      if (!parsed || typeof parsed !== 'object' || parsed.policyVersion !== POLICY_VERSION) {
         return null;
       }
       return {
-        version: CONSENT_VERSION,
-        updatedAt: parsed.updatedAt || null,
+        policyVersion: POLICY_VERSION,
+        timestamp: parsed.timestamp || null,
         essential: true,
-        functional: Boolean(parsed.functional),
+        preferences: Boolean(parsed.preferences),
         analytics: Boolean(parsed.analytics),
         advertising: Boolean(parsed.advertising)
       };
@@ -37,10 +42,10 @@
 
   function writeSavedConsent(prefs) {
     var record = {
-      version: CONSENT_VERSION,
-      updatedAt: new Date().toISOString(),
+      policyVersion: POLICY_VERSION,
+      timestamp: new Date().toISOString(),
       essential: true,
-      functional: Boolean(prefs.functional),
+      preferences: Boolean(prefs.preferences),
       analytics: Boolean(prefs.analytics),
       advertising: Boolean(prefs.advertising)
     };
@@ -56,7 +61,7 @@
     return {
       security_storage: 'granted',
       functionality_storage: 'granted',
-      personalization_storage: prefs.functional ? 'granted' : 'denied',
+      personalization_storage: prefs.preferences ? 'granted' : 'denied',
       analytics_storage: prefs.analytics ? 'granted' : 'denied',
       ad_storage: prefs.advertising ? 'granted' : 'denied',
       ad_user_data: prefs.advertising ? 'granted' : 'denied',
@@ -64,21 +69,21 @@
     };
   }
 
-  // 1. Immediately set Google Consent Mode v2 defaults BEFORE gtag('config', ...)
-  var savedConsent = readSavedConsent();
-  var initialPrefs = savedConsent || {
-    essential: true,
-    functional: false,
-    analytics: false,
-    advertising: false
-  };
+  function loadGoogleAnalytics() {
+    if (gaScriptLoaded || !GA_MEASUREMENT_ID) return;
+    gaScriptLoaded = true;
+    window['ga-disable-' + GA_MEASUREMENT_ID] = false;
 
-  var defaultPayload = buildGoogleConsentPayload(initialPrefs);
-  defaultPayload.wait_for_update = 500;
+    var script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_MEASUREMENT_ID);
+    script.id = 'ofx-ga-script';
+    var target = document.head || document.getElementsByTagName('head')[0] || document.documentElement;
+    target.appendChild(script);
 
-  window.gtag('consent', 'default', defaultPayload);
-  window.gtag('set', 'ads_data_redaction', !initialPrefs.advertising);
-  window.gtag('set', 'url_passthrough', true);
+    window.gtag('js', new Date());
+    window.gtag('config', GA_MEASUREMENT_ID);
+  }
 
   function clearNonEssentialCookies(prefs) {
     if (prefs.analytics) return;
@@ -101,13 +106,43 @@
     }
   }
 
+  // 1. Initialize Google Consent Mode v2 defaults before any optional script runs
+  var savedConsent = readSavedConsent();
+  var initialPrefs = savedConsent || {
+    essential: true,
+    preferences: false,
+    analytics: false,
+    advertising: false
+  };
+
+  window['ga-disable-' + GA_MEASUREMENT_ID] = !initialPrefs.analytics;
+
+  var defaultPayload = buildGoogleConsentPayload(initialPrefs);
+  defaultPayload.wait_for_update = 500;
+  window.gtag('consent', 'default', defaultPayload);
+  window.gtag('set', 'ads_data_redaction', !initialPrefs.advertising);
+  window.gtag('set', 'url_passthrough', true);
+
+  // Only load Google Analytics immediately if returning visitor explicitly granted analytics consent
+  if (savedConsent && savedConsent.analytics) {
+    loadGoogleAnalytics();
+  }
+
   function applyConsentUpdate(prefs) {
     var record = writeSavedConsent(prefs);
     savedConsent = record;
+
+    window['ga-disable-' + GA_MEASUREMENT_ID] = !record.analytics;
     clearNonEssentialCookies(record);
+
     var payload = buildGoogleConsentPayload(record);
     window.gtag('consent', 'update', payload);
     window.gtag('set', 'ads_data_redaction', !record.advertising);
+
+    if (record.analytics) {
+      loadGoogleAnalytics();
+    }
+
     try {
       window.dispatchEvent(new CustomEvent('orionfx:consent-updated', { detail: record }));
     } catch (e) {
@@ -116,7 +151,6 @@
     return record;
   }
 
-  // Resolve policy links cleanly across root, /pages/, /mobile-apps/, and local file://
   function getPolicyLinks() {
     var path = (window.location.pathname || '').replace(/\\/g, '/').toLowerCase();
     if (path.indexOf('/pages/') !== -1) {
@@ -148,33 +182,46 @@
     var style = document.createElement('style');
     style.id = 'ofx-consent-styles';
     style.textContent = [
+      '.cookie-settings-btn {',
+      '  background: none; border: 0; padding: 0; margin: 0;',
+      '  font: inherit; color: inherit; cursor: pointer;',
+      '  display: inline; text-align: inherit; transition: color 0.25s ease;',
+      '}',
+      '.footer-links .cookie-settings-btn { color: var(--muted, #94a3b8); font-size: 13px; }',
+      '.footer-links .cookie-settings-btn:hover { color: #ffffff; }',
+      '.footer-col .cookie-settings-btn { color: var(--muted, #94a3b8); font-size: 14px; }',
+      '.footer-col .cookie-settings-btn:hover { color: var(--primary, #00E5FF); }',
+      '.card .cookie-settings-btn { color: var(--primary, #00E5FF); text-decoration: underline; text-underline-offset: 2px; }',
+      '.card .cookie-settings-btn:hover { color: #ffffff; }',
+      '.cookie-settings-btn:focus-visible { outline: 2px solid #00E5FF; outline-offset: 2px; border-radius: 4px; }',
       '.ofx-consent-banner {',
       '  position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 10000;',
       '  max-width: 1120px; margin: 0 auto;',
       '  background: rgba(7, 12, 26, 0.96);',
       '  border: 1px solid rgba(0, 229, 255, 0.28);',
       '  border-radius: 20px;',
-      '  padding: 20px 24px;',
+      '  padding: 22px 26px;',
       '  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72), 0 0 24px rgba(0, 229, 255, 0.12);',
       '  backdrop-filter: blur(20px) saturate(180%);',
       '  -webkit-backdrop-filter: blur(20px) saturate(180%);',
       '  color: #f8fafc;',
       '  font-family: Inter, system-ui, -apple-system, sans-serif;',
-      '  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px;',
+      '  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;',
       '  box-sizing: border-box;',
       '}',
       '.ofx-consent-banner[hidden], .ofx-consent-backdrop[hidden] { display: none !important; }',
-      '.ofx-consent-copy { flex: 1 1 420px; min-width: 240px; }',
+      '.ofx-consent-copy { flex: 1 1 460px; min-width: 240px; }',
       '.ofx-consent-title {',
       '  font-family: Outfit, Inter, system-ui, sans-serif;',
-      '  font-size: 16px; font-weight: 700; color: #ffffff; margin: 0 0 6px 0;',
+      '  font-size: 17px; font-weight: 700; color: #ffffff; margin: 0 0 8px 0;',
       '  display: flex; align-items: center; gap: 8px;',
       '}',
       '.ofx-consent-dot {',
       '  width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0;',
       '  background: linear-gradient(135deg, #00E5FF, #7B61FF);',
       '}',
-      '.ofx-consent-text { font-size: 13.5px; line-height: 1.55; color: #cbd5e1; margin: 0; }',
+      '.ofx-consent-text { font-size: 13.5px; line-height: 1.55; color: #cbd5e1; margin: 0 0 6px 0; }',
+      '.ofx-consent-text:last-child { margin-bottom: 0; }',
       '.ofx-consent-text a { color: #00E5FF; text-decoration: underline; text-underline-offset: 2px; }',
       '.ofx-consent-text a:hover { color: #ffffff; }',
       '.ofx-consent-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }',
@@ -184,6 +231,7 @@
       '  padding: 10px 18px; border-radius: 12px; cursor: pointer;',
       '  transition: all 0.2s ease; border: 1px solid transparent; white-space: nowrap;',
       '}',
+      '.ofx-btn:focus-visible { outline: 2px solid #00E5FF; outline-offset: 2px; }',
       '.ofx-btn-primary {',
       '  background: #00E5FF; color: #030508; border-color: #00E5FF;',
       '  box-shadow: 0 0 18px rgba(0, 229, 255, 0.3);',
@@ -196,18 +244,18 @@
       '.ofx-btn-secondary:hover { background: rgba(255, 255, 255, 0.13); border-color: #00E5FF; color: #00E5FF; }',
       '.ofx-btn-ghost {',
       '  background: transparent; color: #cbd5e1;',
-      '  border-color: rgba(255, 255, 255, 0.16);',
+      '  border-color: rgba(255, 255, 255, 0.18);',
       '}',
-      '.ofx-btn-ghost:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.38); }',
+      '.ofx-btn-ghost:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.42); }',
       '.ofx-consent-backdrop {',
       '  position: fixed; inset: 0; z-index: 10001;',
-      '  background: rgba(3, 5, 10, 0.78);',
+      '  background: rgba(3, 5, 10, 0.8);',
       '  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);',
       '  display: flex; align-items: center; justify-content: center; padding: 16px;',
       '  box-sizing: border-box;',
       '}',
       '.ofx-consent-modal {',
-      '  width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;',
+      '  width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto;',
       '  background: #080e1f; border: 1px solid rgba(0, 229, 255, 0.28);',
       '  border-radius: 22px; padding: 26px;',
       '  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.8);',
@@ -276,13 +324,13 @@
   }
 
   function syncModalCheckboxes() {
-    var current = savedConsent || { functional: false, analytics: false, advertising: false };
+    var current = savedConsent || { preferences: false, analytics: false, advertising: false };
+    var prefBox = document.getElementById('ofx-toggle-preferences');
     var analyticsBox = document.getElementById('ofx-toggle-analytics');
     var adsBox = document.getElementById('ofx-toggle-advertising');
-    var funcBox = document.getElementById('ofx-toggle-functional');
+    if (prefBox) prefBox.checked = Boolean(current.preferences);
     if (analyticsBox) analyticsBox.checked = Boolean(current.analytics);
     if (adsBox) adsBox.checked = Boolean(current.advertising);
-    if (funcBox) funcBox.checked = Boolean(current.functional);
   }
 
   function hideBanner() {
@@ -290,6 +338,7 @@
   }
 
   function showBanner() {
+    if (!uiInjected) buildUI();
     if (bannerEl) bannerEl.hidden = false;
   }
 
@@ -308,23 +357,23 @@
   }
 
   function acceptAll() {
-    applyConsentUpdate({ functional: true, analytics: true, advertising: true });
+    applyConsentUpdate({ preferences: true, analytics: true, advertising: true });
     hideBanner();
     closeModal();
   }
 
-  function rejectNonEssential() {
-    applyConsentUpdate({ functional: false, analytics: false, advertising: false });
+  function rejectOptional() {
+    applyConsentUpdate({ preferences: false, analytics: false, advertising: false });
     hideBanner();
     closeModal();
   }
 
   function saveFromModal() {
+    var prefBox = document.getElementById('ofx-toggle-preferences');
     var analyticsBox = document.getElementById('ofx-toggle-analytics');
     var adsBox = document.getElementById('ofx-toggle-advertising');
-    var funcBox = document.getElementById('ofx-toggle-functional');
     applyConsentUpdate({
-      functional: funcBox ? funcBox.checked : false,
+      preferences: prefBox ? prefBox.checked : false,
       analytics: analyticsBox ? analyticsBox.checked : false,
       advertising: adsBox ? adsBox.checked : false
     });
@@ -339,7 +388,7 @@
 
     var links = getPolicyLinks();
 
-    // Banner
+    // Cookie Consent Banner
     bannerEl = document.createElement('aside');
     bannerEl.className = 'ofx-consent-banner';
     bannerEl.id = 'ofx-cookie-banner';
@@ -348,20 +397,23 @@
     bannerEl.hidden = Boolean(savedConsent);
     bannerEl.innerHTML = [
       '<div class="ofx-consent-copy">',
-      '  <p class="ofx-consent-title"><span class="ofx-consent-dot" aria-hidden="true"></span> We Value Your Privacy</p>',
+      '  <p class="ofx-consent-title"><span class="ofx-consent-dot" aria-hidden="true"></span> Your Privacy Matters</p>',
       '  <p class="ofx-consent-text">',
-      '    Orion Fx uses essential cookies to keep the site working and optional cookies for analytics (Google Analytics), preferences, and advertising (Google AdSense). ',
+      '    Orion Fx uses cookies and similar technologies to keep this website working, understand website usage, remember your preferences and, where enabled, support advertising.',
+      '  </p>',
+      '  <p class="ofx-consent-text">',
+      '    You can accept all cookies, reject optional cookies or customize your choices. Essential cookies remain active because they are required for the website to function. ',
       '    Read our <a href="' + links.cookie + '">Cookie Policy</a> and <a href="' + links.privacy + '">Privacy Policy</a>.',
       '  </p>',
       '</div>',
       '<div class="ofx-consent-actions">',
-      '  <button type="button" class="ofx-btn ofx-btn-ghost" id="ofx-banner-reject">Reject Non-Essential</button>',
-      '  <button type="button" class="ofx-btn ofx-btn-secondary" id="ofx-banner-customize">Customize</button>',
-      '  <button type="button" class="ofx-btn ofx-btn-primary" id="ofx-banner-accept">Accept All</button>',
+      '  <button type="button" class="ofx-btn ofx-btn-primary" id="ofx-banner-accept">Accept All Cookies</button>',
+      '  <button type="button" class="ofx-btn ofx-btn-ghost" id="ofx-banner-reject">Reject Optional Cookies</button>',
+      '  <button type="button" class="ofx-btn ofx-btn-secondary" id="ofx-banner-customize">Customize Settings</button>',
       '</div>'
     ].join('');
 
-    // Preferences Modal
+    // Preference Centre Modal
     modalBackdropEl = document.createElement('div');
     modalBackdropEl.className = 'ofx-consent-backdrop';
     modalBackdropEl.id = 'ofx-cookie-modal';
@@ -369,27 +421,37 @@
     modalBackdropEl.innerHTML = [
       '<div class="ofx-consent-modal" role="dialog" aria-modal="true" aria-labelledby="ofx-modal-title">',
       '  <div class="ofx-modal-header">',
-      '    <h3 id="ofx-modal-title">Cookie Preferences</h3>',
-      '    <button type="button" class="ofx-modal-close" id="ofx-modal-close-btn" aria-label="Close cookie preferences">&times;</button>',
+      '    <h3 id="ofx-modal-title">Cookie Settings</h3>',
+      '    <button type="button" class="ofx-modal-close" id="ofx-modal-close-btn" aria-label="Close cookie settings">&times;</button>',
       '  </div>',
       '  <p class="ofx-modal-desc">',
-      '    Manage your cookie and consent preferences for Orion Fx. Your choices update Google Consent Mode settings immediately. ',
-      '    Learn more in our <a href="' + links.cookie + '">Cookie Policy</a> and <a href="' + links.privacy + '">Privacy Policy</a>.',
+      '    Manage your cookie preferences for Orion Fx. Optional categories remain off until you grant consent, and you can update or withdraw your choices at any time. ',
+      '    Read our <a href="' + links.cookie + '">Cookie Policy</a> and <a href="' + links.privacy + '">Privacy Policy</a>.',
       '  </p>',
       '  <div class="ofx-pref-list">',
       '    <div class="ofx-pref-item">',
       '      <div class="ofx-pref-info">',
       '        <h4>Essential Cookies</h4>',
-      '        <p>Required for core website functionality, security, and saving your consent preferences.</p>',
+      '        <p>Required for core website functions, security and basic navigation.</p>',
       '      </div>',
       '      <span class="ofx-badge-required">Always Active</span>',
       '    </div>',
       '    <div class="ofx-pref-item">',
       '      <div class="ofx-pref-info">',
-      '        <h4>Analytics Cookies</h4>',
-      '        <p>Helps us understand website traffic and visitor behaviour using tools such as Google Analytics.</p>',
+      '        <h4>Preference Cookies</h4>',
+      '        <p>Remembers settings such as language and user preferences.</p>',
       '      </div>',
-      '      <label class="ofx-switch" aria-label="Toggle analytics cookies">',
+      '      <label class="ofx-switch" aria-label="Toggle Preference Cookies">',
+      '        <input type="checkbox" id="ofx-toggle-preferences">',
+      '        <span class="ofx-slider"></span>',
+      '      </label>',
+      '    </div>',
+      '    <div class="ofx-pref-item">',
+      '      <div class="ofx-pref-info">',
+      '        <h4>Analytics Cookies</h4>',
+      '        <p>Helps understand website traffic and improve website performance.</p>',
+      '      </div>',
+      '      <label class="ofx-switch" aria-label="Toggle Analytics Cookies">',
       '        <input type="checkbox" id="ofx-toggle-analytics">',
       '        <span class="ofx-slider"></span>',
       '      </label>',
@@ -397,28 +459,18 @@
       '    <div class="ofx-pref-item">',
       '      <div class="ofx-pref-info">',
       '        <h4>Advertising Cookies</h4>',
-      '        <p>Supports displaying and measuring advertisements, including Google AdSense, and personalised ads where permitted.</p>',
+      '        <p>Supports advertising technologies, including Google AdSense if implemented.</p>',
       '      </div>',
-      '      <label class="ofx-switch" aria-label="Toggle advertising cookies">',
+      '      <label class="ofx-switch" aria-label="Toggle Advertising Cookies">',
       '        <input type="checkbox" id="ofx-toggle-advertising">',
-      '        <span class="ofx-slider"></span>',
-      '      </label>',
-      '    </div>',
-      '    <div class="ofx-pref-item">',
-      '      <div class="ofx-pref-info">',
-      '        <h4>Functional &amp; Preference Cookies</h4>',
-      '        <p>Remembers visitor preferences and settings to enhance website usability.</p>',
-      '      </div>',
-      '      <label class="ofx-switch" aria-label="Toggle functional cookies">',
-      '        <input type="checkbox" id="ofx-toggle-functional">',
       '        <span class="ofx-slider"></span>',
       '      </label>',
       '    </div>',
       '  </div>',
       '  <div class="ofx-modal-footer">',
-      '    <button type="button" class="ofx-btn ofx-btn-ghost" id="ofx-modal-reject">Reject Non-Essential</button>',
+      '    <button type="button" class="ofx-btn ofx-btn-ghost" id="ofx-modal-reject">Reject Optional Cookies</button>',
       '    <button type="button" class="ofx-btn ofx-btn-secondary" id="ofx-modal-save">Save Preferences</button>',
-      '    <button type="button" class="ofx-btn ofx-btn-primary" id="ofx-modal-accept">Accept All</button>',
+      '    <button type="button" class="ofx-btn ofx-btn-primary" id="ofx-modal-accept">Accept All Cookies</button>',
       '  </div>',
       '</div>'
     ].join('');
@@ -427,12 +479,12 @@
     document.body.appendChild(modalBackdropEl);
 
     document.getElementById('ofx-banner-accept').addEventListener('click', acceptAll);
-    document.getElementById('ofx-banner-reject').addEventListener('click', rejectNonEssential);
+    document.getElementById('ofx-banner-reject').addEventListener('click', rejectOptional);
     document.getElementById('ofx-banner-customize').addEventListener('click', openModal);
 
     document.getElementById('ofx-modal-close-btn').addEventListener('click', closeModal);
     document.getElementById('ofx-modal-accept').addEventListener('click', acceptAll);
-    document.getElementById('ofx-modal-reject').addEventListener('click', rejectNonEssential);
+    document.getElementById('ofx-modal-reject').addEventListener('click', rejectOptional);
     document.getElementById('ofx-modal-save').addEventListener('click', saveFromModal);
 
     modalBackdropEl.addEventListener('click', function (evt) {
@@ -446,10 +498,10 @@
     });
   }
 
-  // Bind any footer "Cookie Settings" buttons/links via event delegation
+  // Event delegation fallback for any [data-cookie-settings] control
   document.addEventListener('click', function (evt) {
     var target = evt.target && evt.target.closest ? evt.target.closest('[data-cookie-settings]') : null;
-    if (target) {
+    if (target && !target.getAttribute('onclick')) {
       evt.preventDefault();
       openModal();
     }
@@ -461,7 +513,7 @@
     buildUI();
   }
 
-  // Public API for programmatic access
+  // Public Consent Management API
   window.OrionConsent = {
     getConsent: function () {
       return savedConsent ? Object.assign({}, savedConsent) : null;
@@ -469,7 +521,9 @@
     openSettings: openModal,
     showBanner: showBanner,
     acceptAll: acceptAll,
-    rejectNonEssential: rejectNonEssential,
+    rejectOptional: rejectOptional,
+    rejectNonEssential: rejectOptional,
+    withdrawConsent: rejectOptional,
     save: function (prefs) {
       var updated = applyConsentUpdate(prefs || {});
       hideBanner();
