@@ -1,0 +1,32 @@
+# ORION FX — cPanel / Apache
+# Upload to public_html as ".htaccess".
+# If you already have a .htaccess on your server, back it up and MERGE (don't overwrite) — keep any existing rules.
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# 1) One canonical address: https + www (fixes duplicate/"alternate page" variants)
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} !^www\. [NC]
+RewriteRule ^ https://www.orionfx.net%{REQUEST_URI} [L,R=301,NE]
+
+# 2) The 3 URLs Search Console reports as 404 -> send to home page
+RewriteRule ^(assets|blob)/?$ / [L,R=301]
+RewriteRule ^main/?$ / [NC,L,R=301]
+</IfModule>
+
+# 3) Speed (SXO): compression + sensible caching
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/png  "access plus 1 month"
+ExpiresByType image/jpeg "access plus 1 month"
+ExpiresByType image/webp "access plus 1 month"
+ExpiresByType image/svg+xml "access plus 1 month"
+ExpiresByType text/css "access plus 1 week"
+ExpiresByType application/javascript "access plus 1 week"
+</IfModule>

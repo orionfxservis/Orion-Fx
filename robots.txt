@@ -1,16 +1,5 @@
-# Orion Fx — crawler access
-# Public website content is available for search and discovery.
 User-agent: *
 Allow: /
+# Do NOT block /assets/ — Google needs your CSS, JS and images to render and index the page.
 
-# OpenAI search crawler: allow discovery in ChatGPT search.
-User-agent: OAI-SearchBot
-Allow: /
-
-# OpenAI model-training crawler: disallowed by default.
-# This does not block OAI-SearchBot or user-initiated page visits.
-User-agent: GPTBot
-Disallow: /
-
-# Sitemap
 Sitemap: https://www.orionfx.net/sitemap.xml
