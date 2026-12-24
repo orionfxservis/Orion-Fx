@@ -39,5 +39,13 @@ window.orionProjects = [
     link: "https://orionfxservis.github.io/WSMS/",
     date: "2026-12-25",
     category: "Business Systems"
+  },
+  {
+    title: "My Car Parts",
+    description: "An automotive, industrial generator, and heavy machinery spare parts supplier portal with quote requests, specs, and technical support.",
+    image: "assets/project images/my-car-parts.jpg",
+    link: "https://orionfxservis.github.io/My-Car-Parts/index.html",
+    date: "2026-12-25",
+    category: "E-Commerce"
   }
 ];
