@@ -31,5 +31,13 @@ window.orionProjects = [
     link: "https://orionfxservis.github.io/ims/index.html",
     date: "2026-04-10",
     category: "Business Systems"
+  },
+  {
+    title: "WSMS - Water Supply Management System",
+    description: "A cloud-based mineral water supply system for Pakistan to track customers, 19L cane deliveries, filling records, inventory, invoices, and expenses.",
+    image: "assets/project images/wsms.jpg",
+    link: "https://orionfxservis.github.io/WSMS/",
+    date: "2026-12-25",
+    category: "Business Systems"
   }
 ];
