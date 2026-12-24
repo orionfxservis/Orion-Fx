@@ -1039,6 +1039,17 @@
     }
     .pj-shot img { object-fit: cover; object-position: center; }
     .pj-shot.is-top img { object-position: top center; }
+    .pj-shot-link {
+      position: absolute;
+      left: 0;
+      top: 26px;
+      width: 100%;
+      height: calc(100% - 26px);
+      display: block;
+      z-index: 3;
+      cursor: pointer;
+    }
+    .pj-shot-link img { top: 0; height: 100%; }
     .pj-shot.is-logo img {
       object-fit: contain;
       object-position: center;
@@ -2348,7 +2359,7 @@
 
     <div class="pj-ctrl">
       <button class="pj-btn" id="pjPrev" aria-label="Previous project">&#8249;</button>
-      <span class="pj-count" id="pjCount">01 / 04</span>
+      <span class="pj-count" id="pjCount">01 / 05</span>
       <div class="pj-prog"><i id="pjProg"></i></div>
       <button class="pj-btn sm" id="pjPlay" aria-label="Pause autoplay">&#10074;&#10074;</button>
       <button class="pj-btn" id="pjNext" aria-label="Next project">&#8250;</button>
@@ -3043,6 +3054,8 @@
             image = "assets/project%20images/hisaab-kitab.png";
           } else if (lowerTitle.includes("wsms") || lowerTitle.includes("water supply") || link.toLowerCase().includes("/wsms") || image.toLowerCase().includes("wsms")) {
             image = "assets/project%20images/wsms.jpg";
+          } else if (lowerTitle.includes("my car parts") || link.toLowerCase().includes("/my-car-parts") || image.toLowerCase().includes("my-car-parts")) {
+            image = "assets/project%20images/my-car-parts.jpg";
           } else if (image.includes("ghar-ka-khana.jpeg") && lowerTitle.includes("stopbuy")) {
             image = "assets/project%20images/stopbuy-logo.png";
           }
@@ -3060,7 +3073,7 @@
           }
 
           const isLogo = /stopbuy-logo\.png$/i.test(image);
-          const isTop = /wsms\.jpg$/i.test(image);
+          const isTop = /(wsms|my-car-parts)\.jpg$/i.test(image);
           return { title, image, fallbacks, link, description, category, isLogo, isTop };
         });
       }
@@ -3118,14 +3131,19 @@
           el.dataset.i = i;
           el.setAttribute('role', 'group');
           el.setAttribute('aria-label', (i + 1) + ' of ' + pjList.length);
-          const linksHtml = (p.link && p.link !== '#')
+          const hasLink = p.link && p.link !== '#';
+          const linksHtml = hasLink
             ? '<a href="' + p.link + '" target="_blank" rel="noopener">View Project</a>'
             : '';
+          const imgHtml = '<img src="' + p.image + '" alt="' + p.title + '" draggable="false">';
+          const mediaHtml = hasLink
+            ? '<a class="pj-shot-link" href="' + p.link + '" target="_blank" rel="noopener" aria-label="Open ' + p.title + ' in a new window" draggable="false">' + imgHtml + '</a>'
+            : imgHtml;
           el.innerHTML =
             '<div class="pj-shot' + (p.isLogo ? ' is-logo' : '') + (p.isTop ? ' is-top' : '') + '">' +
               '<div class="pj-bar"><s></s><s></s><s></s><em>live project</em></div>' +
               '<div class="pj-ph">' + pjInitials(p.title) + '</div>' +
-              '<img src="' + p.image + '" alt="' + p.title + '" draggable="false">' +
+              mediaHtml +
             '</div>' +
             '<div class="pj-body">' +
               '<span class="pj-tag">' + p.category + '</span>' +
@@ -3221,20 +3239,35 @@
         category: "Business Systems"
       };
 
-      function withFourthWsms(projects) {
+      const MY_CAR_PARTS_PROJECT = {
+        title: "My Car Parts",
+        description: "An automotive, industrial generator, and heavy machinery spare parts supplier portal with quote requests, specs, and technical support.",
+        image: "assets/project%20images/my-car-parts.jpg",
+        link: "https://orionfxservis.github.io/My-Car-Parts/index.html",
+        date: "2026-12-25",
+        category: "E-Commerce"
+      };
+
+      function withFeaturedProjects(projects) {
         const isWsms = p => {
           const t = (p.project_name || p.title || "").toLowerCase();
           const u = (p.project_url || p.link || "").toLowerCase();
           return t.includes("wsms") || u.includes("/wsms");
         };
-        const others = (projects || []).filter(p => !isWsms(p)).slice(0, 3);
+        const isMyCarParts = p => {
+          const t = (p.project_name || p.title || "").toLowerCase();
+          const u = (p.project_url || p.link || "").toLowerCase();
+          return t.includes("my car parts") || u.includes("/my-car-parts");
+        };
+        const others = (projects || []).filter(p => !isWsms(p) && !isMyCarParts(p)).slice(0, 3);
         const existingWsms = (projects || []).find(isWsms) || WSMS_PROJECT;
-        return others.concat([existingWsms]);
+        const existingMcp = (projects || []).find(isMyCarParts) || MY_CAR_PARTS_PROJECT;
+        return others.concat([existingWsms, existingMcp]);
       }
 
       function initSlider(projects) {
         if (!pjStage || !projects || projects.length === 0) return;
-        pjAll = normalizeLiveProjects(withFourthWsms(projects));
+        pjAll = normalizeLiveProjects(withFeaturedProjects(projects));
         pjList = pjAll.slice();
         pjCur = 0;
         pjRenderFilters();
@@ -3248,24 +3281,24 @@
           projects.sort((a, b) => new Date(b.date) - new Date(a.date));
           initSlider(projects);
         } else {
-          initSlider([WSMS_PROJECT]);
+          initSlider([WSMS_PROJECT, MY_CAR_PARTS_PROJECT]);
         }
       }
 
       if (pjStage) {
-        // Render local 4 projects immediately so cards are visible without waiting
+        // Render local 5 projects immediately so cards are visible without waiting
         renderLocalFallbackProjects();
         if (window.supabase && typeof SUPABASE_URL !== 'undefined' && !SUPABASE_URL.includes("your-project-id")) {
           supabase.from('projects')
             .select('*')
             .order('completion_date', { ascending: false })
-            .limit(4)
+            .limit(5)
             .then(({ data: projects, error }) => {
               if (error || !projects || projects.length === 0) {
                 supabase.from('projects')
                   .select('*')
                   .order('created_at', { ascending: false })
-                  .limit(4)
+                  .limit(5)
                   .then(({ data: altProjects, error: altError }) => {
                     if (!altError && altProjects && altProjects.length > 0) {
                       initSlider(altProjects);
